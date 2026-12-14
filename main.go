@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -37,8 +38,51 @@ func (cfg *apiConfig) resetMetrics(w http.ResponseWriter, req *http.Request) {
 }
 
 func (cfg *apiConfig) validateChirp(w http.ResponseWriter, req *http.Request) {
-	//
-	if req.Body = "This is an opinion I need to share with the world"
+	// Decode JSON
+	type paramaters struct {
+		Body string `json:"body"`
+	}
+
+	type returnErr struct {
+		Error string `json:"error"`
+	}
+
+	type returnVals struct {
+		Valid bool `json:"valid"`
+	}
+
+	decoder := json.NewDecoder(req.Body)
+	params := paramaters{}
+	err := decoder.Decode(&params)
+	if err != nil {
+		resp := returnErr{
+			Error: "Something went wrong",
+		}
+		data, _ := json.Marshal(resp)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(500)
+		w.Write(data)
+		return
+	}
+	if len(params.Body) > 140 {
+		resp := returnErr{
+			Error: "Chirp is too long",
+		}
+		data, _ := json.Marshal(resp)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(400)
+		w.Write(data)
+		return
+
+	}
+	resp := returnVals{
+		Valid: true,
+	}
+	data, _ := json.Marshal(resp)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write(data)
+	return
 
 }
 
