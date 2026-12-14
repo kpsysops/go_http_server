@@ -36,6 +36,12 @@ func (cfg *apiConfig) resetMetrics(w http.ResponseWriter, req *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+func (cfg *apiConfig) validateChirp(w http.ResponseWriter, req *http.Request) {
+	//
+	if req.Body = "This is an opinion I need to share with the world"
+
+}
+
 func main() {
 
 	cfg := apiConfig{}
@@ -51,6 +57,7 @@ func main() {
 	})
 	mux.HandleFunc("GET /admin/metrics", cfg.handlerMetrics)
 	mux.HandleFunc("POST /admin/reset", cfg.resetMetrics)
+	mux.HandleFunc("POST /api/validate_chirp", cfg.validateChirp)
 
 	server := http.Server{
 		Addr:    ":8080",
