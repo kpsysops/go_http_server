@@ -2,17 +2,35 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
+	"os"
 	"sync/atomic"
+
+	"database/sql"
+
+	"github.com/joho/godotenv"
+	"github.com/kpsysops/go_http_server/internal/database"
+
+	_ "github.com/lib/pq"
 )
 
 type apiConfig struct {
 	fileserverHits atomic.Int32
+	db             *database.Queries
 }
 
 func main() {
+	godotenv.Load(".env")
+	dbURL := os.Getenv("DB_URL")
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		fmt.Printf(err.Error())
+	}
+	dbQueries := database.New(db)
 
 	cfg := apiConfig{}
+	cfg.db = dbQueries
 	baseHandler := http.FileServer(http.Dir("."))
 	wrappedHandler := cfg.middlewareMetricInc(baseHandler)
 
