@@ -42,8 +42,8 @@ func main() {
 	mux.HandleFunc("GET /admin/metrics", cfg.handlerMetrics)
 	mux.HandleFunc("POST /admin/reset", cfg.ResetMetrics)
 
-	//mux.HandleFunc("POST /api/create_chirp", cfg.handlerCreateChirp)
-	mux.HandleFunc("POST /api/validate_chirp", cfg.handlerValidateChirp)
+	mux.HandleFunc("POST /api/chirps", cfg.handlerChirpCreate)
+	//mux.HandleFunc("POST /api/validate_chirp", cfg.handlerValidateChirp)
 
 	mux.HandleFunc("POST /api/users", cfg.handlerUsersCreate)
 
