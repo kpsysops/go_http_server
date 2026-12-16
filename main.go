@@ -18,6 +18,7 @@ import (
 type apiConfig struct {
 	fileserverHits atomic.Int32
 	db             *database.Queries
+	platform       string
 }
 
 func main() {
@@ -31,6 +32,7 @@ func main() {
 
 	cfg := apiConfig{}
 	cfg.db = dbQueries
+	cfg.platform = os.Getenv("PLATFORM")
 	baseHandler := http.FileServer(http.Dir("."))
 	wrappedHandler := cfg.middlewareMetricInc(baseHandler)
 
@@ -38,8 +40,12 @@ func main() {
 	mux.Handle("/app/", http.StripPrefix("/app", wrappedHandler))
 
 	mux.HandleFunc("GET /admin/metrics", cfg.handlerMetrics)
-	mux.HandleFunc("POST /admin/reset", cfg.resetMetrics)
-	mux.HandleFunc("POST /api/validate_chirp", cfg.validateChirp)
+	mux.HandleFunc("POST /admin/reset", cfg.ResetMetrics)
+
+	//mux.HandleFunc("POST /api/create_chirp", cfg.handlerCreateChirp)
+	mux.HandleFunc("POST /api/validate_chirp", cfg.handlerValidateChirp)
+
+	mux.HandleFunc("POST /api/users", cfg.handlerUsersCreate)
 
 	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
